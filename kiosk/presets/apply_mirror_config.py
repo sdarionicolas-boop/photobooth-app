@@ -83,7 +83,8 @@ def choose_camera(requested: str) -> str:
 
     found = webcameras()
     if not found:
-        raise SystemExit("No webcam detected. Connect it, or pass its exact name with --camera.")
+        print("WARNING: no webcam detected. Connect it and run this script again (the camera is left as it was).")
+        return ""
     if len(found) > 1:
         print(f"Several webcams found: {found}. Using the first one; pass --camera to choose another.")
     return found[0]
@@ -184,25 +185,26 @@ def main() -> int:
 
     # --- webcam
     camera = choose_camera(args.camera)
-    cameras = config.setdefault("cameras", {})
-    cameras["index_backend_stills"] = 0
-    cameras["index_backend_video"] = 0
-    cameras["index_backend_multicam"] = 0
-    cameras["group_backends"] = [
-        {
-            "enabled": True,
-            "description": camera,
-            "backend_config": {
-                "backend_type": "WebcamPyav",
-                "device_identifier": camera,
-                "pixel_format": "auto",
-                "cam_resolution_width": width,
-                "cam_resolution_height": height,
-                "cam_framerate": args.framerate,
-            },
-        }
-    ]
-    GroupCameras.model_validate(cameras)
+    if camera:
+        cameras = config.setdefault("cameras", {})
+        cameras["index_backend_stills"] = 0
+        cameras["index_backend_video"] = 0
+        cameras["index_backend_multicam"] = 0
+        cameras["group_backends"] = [
+            {
+                "enabled": True,
+                "description": camera,
+                "backend_config": {
+                    "backend_type": "WebcamPyav",
+                    "device_identifier": camera,
+                    "pixel_format": "auto",
+                    "cam_resolution_width": width,
+                    "cam_resolution_height": height,
+                    "cam_framerate": args.framerate,
+                },
+            }
+        ]
+        GroupCameras.model_validate(cameras)
 
     # --- QR only: no print/mail actions
     config.setdefault("share", {})["actions"] = []
@@ -265,7 +267,7 @@ def main() -> int:
 
     print(f"{'(dry run) ' if args.dry_run else ''}configured:")
     print(f"  title        : {args.title}")
-    print(f"  webcam       : {camera} ({width}x{height} @ {args.framerate} fps)")
+    print(f"  webcam       : {camera} ({width}x{height} @ {args.framerate} fps)" if camera else "  webcam       : NOT FOUND, not configured")
     print(f"  QR link      : {qr_url(ip)}")
     print(f"  strip message: {ui.get('STRIP_TEXT') or args.title}")
     print(f"  admin password {'set' if args.admin_password else 'unchanged'}")
