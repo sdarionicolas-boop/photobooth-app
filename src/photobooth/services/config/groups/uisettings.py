@@ -27,6 +27,11 @@ class GroupUiSettings(BaseModel):
         description="Date of the event as written on the first screen, the pictures and the event folder name, for example '5/12/26'. Leave empty to use today's date.",
     )
 
+    FRAME_DESIGN: str = Field(
+        default="noche",
+        description="Look of the frame of the pictures: noche, oro, blanco, rosa, esmeralda or fiesta. The frames are redrawn when it changes.",
+    )
+
     EVENTS_DIRECTORY: str = Field(
         default="",
         description="Folder where one folder per event is created ('<phrase> <date>', with the subfolders 'Originales' and 'Con marco'). Leave empty for Documents/Fotos Espejo.",

@@ -216,3 +216,19 @@ def test_the_typed_event_date_is_used_instead_of_today():
     assert framedesign.event_date(config) == framedesign.today_text()
     config.uisettings.EVENT_DATE = "5/12/26"
     assert framedesign.event_date(config) == "5/12/26"
+
+
+def test_every_design_renders_and_looks_different(tmp_path: Path):
+    digests = set()
+    for design_id in framedesign.DESIGNS:
+        paths = framedesign.render("MIS XV LUCIA♥", date="5/12/26", out_dir=tmp_path / design_id, design=design_id)
+        digests.add(_digest(paths["photo_frame"]))
+        with Image.open(paths["photo_frame"]) as photo:
+            x, y, w, h = framedesign.PHOTO_WINDOW
+            assert photo.convert("RGBA").getpixel((x + w // 2, y + h // 2))[3] == 0  # the window is always see-through
+    assert len(digests) == len(framedesign.DESIGNS)
+
+
+def test_unknown_design_falls_back_to_the_default():
+    assert framedesign.get_design("no-existe").id == framedesign.DEFAULT_DESIGN
+    assert framedesign.get_design(None).id == framedesign.DEFAULT_DESIGN

@@ -19,6 +19,7 @@ param(
     [int]$StartupTimeoutSeconds = 180,
     [string]$Title = '',      # event phrase, e.g. MIS XV LUCIA (the event panel passes it)
     [string]$EventDate = '',  # event date, e.g. 5/12/26
+    [string]$Design = '',     # frame design: noche, oro, blanco, rosa, esmeralda, fiesta
     [switch]$DryRun
 )
 
@@ -74,7 +75,9 @@ if (Test-Backend) {
         try {
             if ($Title) {
                 # new event: phrase and date go into the config (also refreshes the QR link and the picture frames)
-                $applied = & uv run python kiosk/presets/apply_mirror_config.py --title $Title --event-date $EventDate 2>&1 | Out-String
+                $applyArgs = @('--title', $Title, '--event-date', $EventDate)
+                if ($Design) { $applyArgs += @('--design', $Design) }
+                $applied = & uv run python kiosk/presets/apply_mirror_config.py @applyArgs 2>&1 | Out-String
                 Write-Step "event configured: $Title $EventDate"
                 Write-Step $applied.Trim()
             } else {

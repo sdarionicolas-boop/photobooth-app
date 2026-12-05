@@ -137,7 +137,8 @@ def main() -> int:
     parser.add_argument("--admin-password", help="admin password (min 4 characters); unchanged if omitted")
     parser.add_argument("--strip-message", help="message under the photo strip (default: the title)")
     parser.add_argument("--strip-background", default=framedesign.FALLBACK_BACKGROUND)
-    parser.add_argument("--strip-text-color", default=framedesign.TEXT_COLOR)
+    parser.add_argument("--strip-text-color", default=None, help="text color of the frames; default: the one of the chosen design")
+    parser.add_argument("--design", default=None, choices=sorted(framedesign.DESIGNS), help="frame design (noche, oro, blanco, rosa, esmeralda, fiesta). If omitted the saved one is kept.")
     parser.add_argument("--config-dir", default="config", type=Path)
     parser.add_argument("--update-qr-ip", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
@@ -217,6 +218,7 @@ def main() -> int:
     ui.update(
         {
             "FRONTPAGE_TITLE": args.title,
+            "FRAME_DESIGN": args.design or config.get("uisettings", {}).get("FRAME_DESIGN", "") or framedesign.DEFAULT_DESIGN,
             "EVENT_DATE": (config.get("uisettings", {}).get("EVENT_DATE", "") if args.event_date is None else args.event_date.strip()),
             "FRONTPAGE_SHOW_DATE": True,
             "enable_livestream_when_idle": False,
@@ -244,7 +246,7 @@ def main() -> int:
     # --- photo strip collage
     if "actions" not in config:
         config["actions"] = GroupActions().model_dump(mode="json")
-    paths = None if args.dry_run else design_assets(ui.get("STRIP_TEXT") or args.title, args.strip_text_color)
+    paths = None if args.dry_run else design_assets(ui.get("STRIP_TEXT") or args.title, args.strip_text_color, ui.get("EVENT_DATE") or None, ui.get("FRAME_DESIGN"))
     strip = build_action(STRIP_NAME, args.strip_background, paths and paths["strip_background"], paths and paths["strip_frame"])
     collages = config["actions"].setdefault("collage", [])
     existing = [i for i, a in enumerate(collages) if a.get("name") == STRIP_NAME]

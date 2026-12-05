@@ -13,6 +13,7 @@ The frames are redrawn when the app config is saved and before every capture if 
 import logging
 import math
 import random
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -32,6 +33,38 @@ FONT_FILE = Path(__file__).resolve().parents[1] / "demoassets" / "userdata" / "f
 GOLD = (201, 162, 75)
 TEXT_COLOR = "#F5E6B8"  # warm light gold, readable on the dark background
 FALLBACK_BACKGROUND = "#0b0b14"
+
+
+@dataclass(frozen=True)
+class Design:
+    """A look for the frames: background gradient (top/bottom color and middle color), the color of the border and
+    dividers, the color of the phrase and the date, and what is scattered over the background."""
+
+    id: str
+    name: str
+    top: tuple[int, int, int]
+    middle: tuple[int, int, int]
+    accent: tuple[int, int, int]
+    text: str
+    decoration: str  # stars | hearts | confetti | none
+
+
+DESIGNS: dict[str, Design] = {
+    d.id: d
+    for d in [
+        Design("noche", "Noche estrellada", (6, 6, 12), (22, 16, 46), GOLD, "#F5E6B8", "stars"),
+        Design("oro", "Negro y oro", (8, 8, 8), (28, 24, 14), (212, 175, 55), "#F7E7A9", "none"),
+        Design("blanco", "Blanco elegante", (252, 250, 245), (238, 232, 220), (160, 130, 70), "#3B3226", "none"),
+        Design("rosa", "Rosa romántico", (250, 226, 232), (244, 200, 212), (183, 110, 121), "#7A2E45", "hearts"),
+        Design("esmeralda", "Verde esmeralda", (8, 28, 20), (20, 64, 46), (201, 162, 75), "#F3EAD0", "none"),
+        Design("fiesta", "Fiesta de colores", (30, 12, 56), (70, 22, 90), (255, 105, 180), "#FFFFFF", "confetti"),
+    ]
+}
+DEFAULT_DESIGN = "noche"
+
+
+def get_design(design_id: str | None) -> Design:
+    return DESIGNS.get((design_id or "").strip(), DESIGNS[DEFAULT_DESIGN])
 SYMBOLS = "♥♡★"
 MARGIN = 44
 
@@ -64,9 +97,10 @@ def today_text() -> str:
     return datetime.now().strftime("%d/%m/%Y")
 
 
-def make_background(size: tuple[int, int]) -> Image.Image:
+def make_background(size: tuple[int, int], design: Design | None = None) -> Image.Image:
+    design = design or DESIGNS[DEFAULT_DESIGN]
     width, height = size
-    top, middle = (6, 6, 12), (22, 16, 46)
+    top, middle = design.top, design.middle
 
     image = Image.new("RGB", size)
     draw = ImageDraw.Draw(image)
@@ -74,15 +108,25 @@ def make_background(size: tuple[int, int]) -> Image.Image:
         k = 1 - abs(2 * y / (height - 1) - 1)  # 0 at the top and bottom, 1 in the middle
         draw.line([(0, y), (width, y)], fill=tuple(round(top[i] + (middle[i] - top[i]) * k) for i in range(3)))
 
-    stars = Image.new("RGBA", size, (0, 0, 0, 0))
-    star_draw = ImageDraw.Draw(stars)
-    rng = random.Random(42)  # same sky every time
-    for _ in range(round(width * height / 7700)):
-        x, y = rng.randrange(width), rng.randrange(height)
-        r = rng.choice([1, 1, 1, 2])
-        star_draw.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randrange(60, 200)))
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    layer_draw = ImageDraw.Draw(layer)
+    rng = random.Random(42)  # same decoration every time
+    if design.decoration == "stars":
+        for _ in range(round(width * height / 7700)):
+            x, y = rng.randrange(width), rng.randrange(height)
+            r = rng.choice([1, 1, 1, 2])
+            layer_draw.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rng.randrange(60, 200)))
+    elif design.decoration == "hearts":
+        for _ in range(round(width * height / 26000)):
+            x, y, r = rng.randrange(width), rng.randrange(height), rng.randrange(10, 26)
+            layer_draw.polygon(_heart_points(x, y, r), fill=design.accent + (rng.randrange(35, 80),))
+    elif design.decoration == "confetti":
+        palette = [(255, 105, 180), (255, 209, 102), (6, 214, 160), (17, 138, 178), (255, 255, 255)]
+        for _ in range(round(width * height / 5200)):
+            x, y, r = rng.randrange(width), rng.randrange(height), rng.randrange(3, 8)
+            layer_draw.ellipse([x - r, y - r, x + r, y + r], fill=rng.choice(palette) + (rng.randrange(120, 230),))
 
-    return Image.alpha_composite(image.convert("RGBA"), stars).convert("RGB")
+    return Image.alpha_composite(image.convert("RGBA"), layer).convert("RGB")
 
 
 def _heart_points(cx: float, cy: float, size: float) -> list[tuple[float, float]]:
@@ -147,25 +191,28 @@ def _draw_border_and_text(
     date_baseline_y: int,
     text_color: str,
     date: str,
+    accent: tuple[int, int, int] = GOLD,
 ) -> None:
     width, height = size
-    draw.rectangle([16, 16, width - 17, height - 17], outline=GOLD + (255,), width=3)
-    draw.rectangle([28, 28, width - 29, height - 29], outline=GOLD + (110,), width=1)
+    draw.rectangle([16, 16, width - 17, height - 17], outline=accent + (255,), width=3)
+    draw.rectangle([28, 28, width - 29, height - 29], outline=accent + (110,), width=1)
 
     for x, y, w, h in photo_rects:  # just outside the photo so nothing of the picture is covered
-        draw.rectangle([x - 4, y - 4, x + w + 3, y + h + 3], outline=GOLD + (255,), width=3)
+        draw.rectangle([x - 4, y - 4, x + w + 3, y + h + 3], outline=accent + (255,), width=3)
 
     cx = width // 2
-    draw.line([(60, divider_y), (cx - 18, divider_y)], fill=GOLD + (255,), width=2)
-    draw.line([(cx + 18, divider_y), (width - 60, divider_y)], fill=GOLD + (255,), width=2)
-    draw.polygon([(cx, divider_y - 9), (cx + 9, divider_y), (cx, divider_y + 9), (cx - 9, divider_y)], fill=GOLD + (255,))
+    draw.line([(60, divider_y), (cx - 18, divider_y)], fill=accent + (255,), width=2)
+    draw.line([(cx + 18, divider_y), (width - 60, divider_y)], fill=accent + (255,), width=2)
+    draw.polygon([(cx, divider_y - 9), (cx + 9, divider_y), (cx, divider_y + 9), (cx - 9, divider_y)], fill=accent + (255,))
 
     color = _rgb(text_color) + (255,)
     draw_message(draw, message, width, message_baseline_y, color, MESSAGE_MAX_FONT, MARGIN)
     draw.text((width / 2, date_baseline_y), date, font=ImageFont.truetype(str(FONT_FILE), DATE_FONT), fill=color, anchor="ms")
 
 
-def make_strip_frame(message: str, text_color: str = TEXT_COLOR, date: str | None = None) -> Image.Image:
+def make_strip_frame(message: str, text_color: str | None = None, date: str | None = None, design: Design | None = None) -> Image.Image:
+    design = design or DESIGNS[DEFAULT_DESIGN]
+    text_color = text_color or design.text
     frame = Image.new("RGBA", STRIP_SIZE, (0, 0, 0, 0))
     _draw_border_and_text(
         ImageDraw.Draw(frame),
@@ -177,13 +224,16 @@ def make_strip_frame(message: str, text_color: str = TEXT_COLOR, date: str | Non
         STRIP_DATE_BASELINE_Y,
         text_color,
         date or today_text(),
+        design.accent,
     )
     return frame
 
 
-def make_photo_frame(message: str, text_color: str = TEXT_COLOR, date: str | None = None) -> Image.Image:
+def make_photo_frame(message: str, text_color: str | None = None, date: str | None = None, design: Design | None = None) -> Image.Image:
     """Opaque frame with a transparent window: the app puts the captured picture into the window."""
-    frame = make_background(PHOTO_SIZE).convert("RGBA")
+    design = design or DESIGNS[DEFAULT_DESIGN]
+    text_color = text_color or design.text
+    frame = make_background(PHOTO_SIZE, design).convert("RGBA")
     layer = Image.new("RGBA", PHOTO_SIZE, (0, 0, 0, 0))
     _draw_border_and_text(
         ImageDraw.Draw(layer),
@@ -195,6 +245,7 @@ def make_photo_frame(message: str, text_color: str = TEXT_COLOR, date: str | Non
         PHOTO_DATE_BASELINE_Y,
         text_color,
         date or today_text(),
+        design.accent,
     )
     frame = Image.alpha_composite(frame, layer)
 
@@ -203,7 +254,13 @@ def make_photo_frame(message: str, text_color: str = TEXT_COLOR, date: str | Non
     return frame
 
 
-def render(message: str, text_color: str = TEXT_COLOR, out_dir: Path = OUT_DIR, date: str | None = None) -> dict[str, str]:
+def render(
+    message: str,
+    text_color: str | None = None,
+    out_dir: Path = OUT_DIR,
+    date: str | None = None,
+    design: str | None = None,
+) -> dict[str, str]:
     """Writes all the frames, returns their paths (posix, as the config wants them) by name:
     photo_frame, strip_background, strip_frame."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -212,9 +269,10 @@ def render(message: str, text_color: str = TEXT_COLOR, out_dir: Path = OUT_DIR, 
         "strip_background": out_dir / STRIP_BACKGROUND_FILE,
         "strip_frame": out_dir / STRIP_FRAME_FILE,
     }
-    make_photo_frame(message, text_color, date).save(paths["photo_frame"])
-    make_background(STRIP_SIZE).save(paths["strip_background"])
-    make_strip_frame(message, text_color, date).save(paths["strip_frame"])
+    chosen = get_design(design)
+    make_photo_frame(message, text_color, date, chosen).save(paths["photo_frame"])
+    make_background(STRIP_SIZE, chosen).save(paths["strip_background"])
+    make_strip_frame(message, text_color, date, chosen).save(paths["strip_frame"])
     return {name: path.as_posix() for name, path in paths.items()}
 
 
@@ -244,7 +302,7 @@ def uses_generated_frames(config) -> bool:
     return photo or strip
 
 
-_last_rendered: tuple[str, str] | None = None
+_last_rendered: tuple[str, str, str] | None = None
 
 
 def sync_with_config(config, only_if_changed: bool = False) -> bool:
@@ -257,11 +315,11 @@ def sync_with_config(config, only_if_changed: bool = False) -> bool:
     if not message or not uses_generated_frames(config):
         return False
 
-    key = (message, event_date(config))
+    key = (message, event_date(config), get_design(getattr(config.uisettings, "FRAME_DESIGN", "")).id)
     if only_if_changed and key == _last_rendered and (OUT_DIR / PHOTO_FRAME_FILE).is_file() and (OUT_DIR / STRIP_FRAME_FILE).is_file():
         return False
 
-    render(message, date=key[1])
+    render(message, date=key[1], design=key[2])
     _last_rendered = key
     logger.info(f"picture frames redrawn: {message!r} {key[1]}")
     return True

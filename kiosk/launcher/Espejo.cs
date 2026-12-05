@@ -17,6 +17,9 @@ class Espejo : Form
 
     TextBox phrase = new TextBox();
     TextBox date = new TextBox();
+    ComboBox design = new ComboBox();
+    static readonly string[] DesignIds = { "noche", "oro", "blanco", "rosa", "esmeralda", "fiesta" };
+    static readonly string[] DesignNames = { "Noche estrellada", "Negro y oro", "Blanco elegante", "Rosa romantico", "Verde esmeralda", "Fiesta de colores" };
     Label status = new Label();
     Label info = new Label();
     Timer timer = new Timer();
@@ -46,7 +49,7 @@ class Espejo : Form
     Espejo()
     {
         Text = "Espejo magico - Panel del evento";
-        ClientSize = new Size(460, 700);
+        ClientSize = new Size(460, 770);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -73,6 +76,22 @@ class Espejo : Form
         catch { }
         date.Text = DateTime.Now.ToString("d/M/yy");
 
+        AddLabel("Diseno del marco", 166);
+        design.SetBounds(20, 190, 420, 30);
+        design.DropDownStyle = ComboBoxStyle.DropDownList;
+        design.Items.AddRange(DesignNames);
+        design.SelectedIndex = 0;
+        try
+        {
+            if (File.Exists(LastEvent))
+            {
+                var lines = File.ReadAllLines(LastEvent);
+                if (lines.Length > 2) { int i = Array.IndexOf(DesignIds, lines[2]); if (i >= 0) design.SelectedIndex = i; }
+            }
+        }
+        catch { }
+        Controls.Add(design);
+
         AddButton(0, "Iniciar espejo", Color.FromArgb(46, 125, 50), StartMirror);
         AddButton(1, "SACAR FOTO   (tecla F en la pantalla)", Color.FromArgb(160, 110, 20), delegate { TakePhoto("image/0"); });
         AddButton(2, "SACAR TIRA   (tecla T en la pantalla)", Color.FromArgb(160, 110, 20), delegate { TakePhoto("collage/1"); });
@@ -81,7 +100,7 @@ class Espejo : Form
         AddButton(5, "Administracion (frase del evento)", Color.FromArgb(60, 60, 90), delegate { Process.Start("http://127.0.0.1:8000/#/setup"); });
         AddButton(6, "Cerrar espejo", Color.FromArgb(150, 50, 50), StopMirror);
 
-        info.SetBounds(20, 640, 420, 56);
+        info.SetBounds(20, 710, 420, 56);
         info.Font = new Font("Segoe UI", 9f);
         info.ForeColor = Color.Silver;
         Controls.Add(info);
@@ -106,7 +125,7 @@ class Espejo : Form
     {
         var b = new Button();
         b.Text = text;
-        b.SetBounds(20, 176 + row * 63, 420, 54);
+        b.SetBounds(20, 236 + row * 63, 420, 54);
         b.FlatStyle = FlatStyle.Flat;
         b.FlatAppearance.BorderSize = 0;
         b.BackColor = color;
@@ -168,13 +187,13 @@ class Espejo : Form
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(LastEvent));
-            File.WriteAllLines(LastEvent, new[] { title, day });
+            File.WriteAllLines(LastEvent, new[] { title, day, DesignIds[design.SelectedIndex] });
         }
         catch { }
 
         var psi = new ProcessStartInfo("powershell.exe",
             "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + Path.Combine(Root, "kiosk", "start-kiosk.ps1") + "\""
-            + " -Title \"" + title + "\" -EventDate \"" + day + "\"");
+            + " -Title \"" + title + "\" -EventDate \"" + day + "\" -Design \"" + DesignIds[design.SelectedIndex] + "\"");
         psi.WorkingDirectory = Root;
         psi.CreateNoWindow = true;
         psi.UseShellExecute = false;

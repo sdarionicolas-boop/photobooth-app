@@ -23,9 +23,9 @@ CONFIG_FILE = Path("config/config.json")
 STRIP_NAME = framedesign.STRIP_NAME
 
 
-def design_assets(message: str, text_color: str) -> dict[str, str]:
-    """Generates the dark frames with the message and today's date, returns their paths by name."""
-    return framedesign.render(message, text_color)
+def design_assets(message: str, text_color: str | None = None, date: str | None = None, design: str | None = None) -> dict[str, str]:
+    """Generates the frames with the message and the date, returns their paths by name."""
+    return framedesign.render(message, text_color, date=date or None, design=design)
 
 
 def build_action(name: str, background: str, background_image: str | None = None, frame_image: str | None = None) -> dict:
