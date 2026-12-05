@@ -91,7 +91,7 @@ if (Test-Path (Join-Path $RepoDir '.git')) {
 Write-Step 'Installing dependencies (first time takes a few minutes)'
 if (-not $DryRun) { Push-Location $RepoDir }
 try {
-    Invoke-Native 'uv sync' { uv sync }
+    Invoke-Native 'uv sync' { uv sync --python 3.13 }
 
     # --- 4. configuration ---------------------------------------------------
     Write-Step 'Configuring the mirror'
