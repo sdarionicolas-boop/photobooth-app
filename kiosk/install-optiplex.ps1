@@ -46,6 +46,7 @@ function Update-SessionPath {
 }
 
 function Install-WithWinget([string]$Command, [string]$Id) {
+    Update-SessionPath  # tools installed by an earlier run are not on this window's PATH yet
     if (Get-Command $Command -ErrorAction SilentlyContinue) {
         Write-Host "    $Command found"
         return
@@ -53,7 +54,12 @@ function Install-WithWinget([string]$Command, [string]$Id) {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
         throw "$Command is missing and winget is not available. Install '$Id' manually and run this script again."
     }
-    Invoke-Native "winget install $Id" { winget install --id $Id -e --source winget --silent --accept-package-agreements --accept-source-agreements }
+    Write-Host "    winget install $Id"
+    if (-not $DryRun) {
+        winget install --id $Id -e --source winget --silent --accept-package-agreements --accept-source-agreements
+        # -1978335189 = already installed, nothing newer to install: fine
+        if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne -1978335189) { throw "failed: winget install $Id (exit code $LASTEXITCODE)" }
+    }
     Update-SessionPath
     if (-not $DryRun -and -not (Get-Command $Command -ErrorAction SilentlyContinue)) {
         throw "$Command was installed but is not on PATH yet. Open a new PowerShell window and run this script again."
