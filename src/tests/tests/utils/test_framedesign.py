@@ -29,7 +29,7 @@ def _config(
         return SimpleNamespace(processing=SimpleNamespace(img_frame=overlay))
 
     return SimpleNamespace(
-        uisettings=SimpleNamespace(FRONTPAGE_TITLE=title, STRIP_TEXT=strip_text),
+        uisettings=SimpleNamespace(FRONTPAGE_TITLE=title, STRIP_TEXT=strip_text, EVENT_DATE=""),
         actions=SimpleNamespace(
             image=[image(photo_frame)],
             collage=[collage("default action", None), collage(strip_name, strip_frame)],
@@ -209,3 +209,10 @@ def test_a_capture_redraws_the_frames_and_survives_errors():
             thread.return_value.start.assert_called_once()
     finally:
         service._workflow_jobmodel, service._process_thread = before
+
+
+def test_the_typed_event_date_is_used_instead_of_today():
+    config = _config(title="MI BODA")
+    assert framedesign.event_date(config) == framedesign.today_text()
+    config.uisettings.EVENT_DATE = "5/12/26"
+    assert framedesign.event_date(config) == "5/12/26"

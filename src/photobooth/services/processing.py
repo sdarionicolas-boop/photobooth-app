@@ -12,7 +12,7 @@ from statemachine import Event, State
 from ..appconfig import appconfig
 from ..database.models import Mediaitem
 from ..plugins import pm as pluggy_pm
-from ..utils import framedesign
+from ..utils import eventfolder, framedesign
 from ..utils.exceptions import ProcessMachineOccupiedError
 from .acquisition import AcquisitionService
 from .base import BaseService
@@ -239,6 +239,7 @@ class ProcessingService(BaseService):
         # never block a capture because of it.
         try:
             framedesign.sync_with_config(appconfig, only_if_changed=True)
+            eventfolder.prepare(appconfig)
         except Exception as exc:
             logger.warning(f"could not redraw the picture frames: {exc}", exc_info=exc)
 

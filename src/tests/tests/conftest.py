@@ -11,6 +11,7 @@ from photobooth.application import app
 from photobooth.container import container
 from photobooth.database.database import create_db_and_tables
 from photobooth.services.collection import MediacollectionService
+from photobooth.utils import eventfolder
 from tests.tests.util import dummy_mediaitem
 
 logger = logging.getLogger(name=None)
@@ -36,6 +37,16 @@ def client_authenticated(client: TestClient) -> Generator[TestClient, None, None
     token = response.json()["access_token"]
     client.headers = {"Authorization": f"Bearer {token}"}
     yield client
+
+
+@pytest.fixture(scope="session", autouse=True)
+def no_event_folders_in_documents(tmp_path_factory):
+    """tests must not leave 'event folders' in the real Documents folder of whoever runs them"""
+    target = tmp_path_factory.mktemp("events")
+    original = eventfolder.base_directory
+    eventfolder.base_directory = lambda config: target
+    yield
+    eventfolder.base_directory = original
 
 
 @pytest.fixture(scope="function", autouse=True)

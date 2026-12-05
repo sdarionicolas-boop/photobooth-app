@@ -128,6 +128,7 @@ def photo_frame(actions: dict, frame: str | None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--event-date", default=None, help="event date as written on screen, pictures and folder, e.g. '5/12/26'. Empty = today. If omitted the saved one is kept.")
     parser.add_argument("--title", help="event title for the first screen, e.g. 'MIS XV LUCIA♥'. If omitted the saved one is kept.")
     parser.add_argument("--camera", default="auto", help="exact webcam name (default: first detected)")
     parser.add_argument("--resolution", default="1280x720", help="webcam capture size, default 1280x720")
@@ -174,6 +175,7 @@ def main() -> int:
     config = load_json(config_file)
 
     # the phrase typed in the app is kept unless a new one is given
+    new_title = bool(args.title) and args.title != config.get("uisettings", {}).get("FRONTPAGE_TITLE", "")
     args.title = args.title or config.get("uisettings", {}).get("FRONTPAGE_TITLE", "")
     if not args.title:
         parser.error("--title is required the first time (or use --update-qr-ip)")
@@ -215,6 +217,7 @@ def main() -> int:
     ui.update(
         {
             "FRONTPAGE_TITLE": args.title,
+            "EVENT_DATE": (config.get("uisettings", {}).get("EVENT_DATE", "") if args.event_date is None else args.event_date.strip()),
             "FRONTPAGE_SHOW_DATE": True,
             "enable_livestream_when_idle": False,
             "enable_automatic_slideshow": False,
@@ -233,6 +236,8 @@ def main() -> int:
     )
     if args.strip_message:
         ui["STRIP_TEXT"] = args.strip_message
+    elif new_title:
+        ui["STRIP_TEXT"] = ""  # a new event: the pictures follow the new phrase, not the text of the previous event
     GroupUiSettings.model_validate(ui)
 
     # --- photo strip collage

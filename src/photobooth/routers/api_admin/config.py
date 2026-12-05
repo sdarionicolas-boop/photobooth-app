@@ -7,7 +7,7 @@ from pydantic_core import ValidationError
 
 from ...appconfig import appconfig
 from ...container import container
-from ...utils import framedesign
+from ...utils import eventfolder, framedesign
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/config", tags=["admin", "config"])
@@ -60,6 +60,7 @@ def api_post_config_current(configurable: str, updated_config: dict[AnyStr, Any]
         # the pictures show the event phrase: redraw the frames for the saved text. never fail the save because of it.
         try:
             framedesign.sync_with_config(appconfig)
+            eventfolder.prepare(appconfig)
         except Exception as exc:
             logger.warning(f"could not redraw the picture frames: {exc}", exc_info=exc)
 

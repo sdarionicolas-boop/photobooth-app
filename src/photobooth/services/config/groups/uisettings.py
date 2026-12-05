@@ -22,6 +22,16 @@ class GroupUiSettings(BaseModel):
         description="Show today's date (dd/mm/yyyy) below the event title.",
     )
 
+    EVENT_DATE: str = Field(
+        default="",
+        description="Date of the event as written on the first screen, the pictures and the event folder name, for example '5/12/26'. Leave empty to use today's date.",
+    )
+
+    EVENTS_DIRECTORY: str = Field(
+        default="",
+        description="Folder where one folder per event is created ('<phrase> <date>', with the subfolders 'Originales' and 'Con marco'). Leave empty for Documents/Fotos Espejo.",
+    )
+
     STRIP_TEXT: str = Field(
         default="",
         description="Text printed on the photo strip ('Tira 2 fotos'). Leave empty to use the event title. The strip follows the text automatically when the configuration is saved.",

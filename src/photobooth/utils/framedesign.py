@@ -218,6 +218,11 @@ def render(message: str, text_color: str = TEXT_COLOR, out_dir: Path = OUT_DIR, 
     return {name: path.as_posix() for name, path in paths.items()}
 
 
+def event_date(config) -> str:
+    """The date typed for the event, or today's if none was typed."""
+    return (config.uisettings.EVENT_DATE or "").strip() or today_text()
+
+
 def picture_text(config) -> str:
     """The text on the pictures: the text typed for the pictures, or the event phrase if none was typed."""
     return (config.uisettings.STRIP_TEXT or config.uisettings.FRONTPAGE_TITLE or "").strip()
@@ -252,7 +257,7 @@ def sync_with_config(config, only_if_changed: bool = False) -> bool:
     if not message or not uses_generated_frames(config):
         return False
 
-    key = (message, today_text())
+    key = (message, event_date(config))
     if only_if_changed and key == _last_rendered and (OUT_DIR / PHOTO_FRAME_FILE).is_file() and (OUT_DIR / STRIP_FRAME_FILE).is_file():
         return False
 

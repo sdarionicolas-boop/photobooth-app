@@ -14,6 +14,7 @@ from ..database.database import engine
 from ..database.models import Mediaitem
 from ..database.schemas import MediaitemPublic
 from ..plugins import pm as pluggy_pm
+from ..utils import eventfolder
 from .base import BaseService
 from .mediacollection.cache import Cache
 from .mediacollection.database import Database
@@ -43,6 +44,8 @@ class MediacollectionService(BaseService):
 
         logger.info(f"initialized DB, found {self.count()} images")
 
+        eventfolder.prepare(appconfig)
+
         super().started()
 
     def stop(self):
@@ -59,6 +62,9 @@ class MediacollectionService(BaseService):
         self.fs.check_representing_files_raise(item)
 
         self.db.add_item(item)
+
+        # keep a tidy copy per event (originals / with frame) the moment it exists
+        eventfolder.save_item(item, appconfig)
 
         # if shown in gallery negative priority_modifier for higher prio.
         pluggy_pm.hook.collection_files_added(files=[item.processed], priority_modifier=-1 if item.show_in_gallery else +1)
