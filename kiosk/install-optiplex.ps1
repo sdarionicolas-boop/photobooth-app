@@ -53,7 +53,7 @@ function Install-WithWinget([string]$Command, [string]$Id) {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
         throw "$Command is missing and winget is not available. Install '$Id' manually and run this script again."
     }
-    Invoke-Native "winget install $Id" { winget install --id $Id -e --silent --accept-package-agreements --accept-source-agreements }
+    Invoke-Native "winget install $Id" { winget install --id $Id -e --source winget --silent --accept-package-agreements --accept-source-agreements }
     Update-SessionPath
     if (-not $DryRun -and -not (Get-Command $Command -ErrorAction SilentlyContinue)) {
         throw "$Command was installed but is not on PATH yet. Open a new PowerShell window and run this script again."
