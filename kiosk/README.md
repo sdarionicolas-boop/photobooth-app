@@ -24,6 +24,7 @@ arranque solo al iniciar sesión. Se puede volver a ejecutar para actualizar.
 - **Manejo del evento (con mouse y teclado):** en la pantalla del espejo, **F** saca una foto y **T** una tira. El panel `Espejo.exe` tiene los mismos botones (SACAR FOTO / SACAR TIRA).
 - **Diseño del marco:** se elige en el panel (`Espejo.exe`, antes de iniciar) o en la pantalla de configuración web. Hay 6: noche estrellada, negro y oro, blanco elegante, rosa romántico, verde esmeralda y fiesta de colores. La frase y la fecha salen siempre.
 - **Después de cada foto:** botones **Guardar** (Enter) y **Repetir** (R). Repetir saca la misma foto de nuevo y deja la anterior en `Descartadas` dentro de la carpeta del evento (no se borra).
+- **Imprimir:** **Guardar e imprimir** (tecla P = 1 copia) manda la foto a la impresora en hoja 10x15; la tira sale dos veces en la misma hoja para cortarla. Guardar solo no imprime. Si la foto ya se imprimió o se llegó al tope de hojas, pregunta antes. Cada impresión queda en `Impresiones.csv` dentro de la carpeta del evento. Impresora y tope se eligen en `Espejo.exe` antes de iniciar.
 - **Cambiar la frase del evento:** botón **Admin** (arriba a la derecha) -> pestaña **Evento**, o 5 clics sobre la frase. La fecha de hoy se agrega sola y la frase y la fecha salen en cada foto y tira.
 
 ## Panel del evento (Espejo.exe) y dónde quedan las fotos

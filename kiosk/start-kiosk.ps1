@@ -19,6 +19,8 @@ param(
     [int]$StartupTimeoutSeconds = 180,
     [string]$Title = '',      # event phrase, e.g. MIS XV LUCIA (the event panel passes it)
     [string]$EventDate = '',  # event date, e.g. 5/12/26
+    [string]$Printer = '__keep__',  # Windows printer name, empty = default, __keep__ = leave as saved
+    [int]$MaxSheets = -1,           # max sheets to print in the event (0 = no limit, -1 = leave as saved)
     [string]$Design = '',     # frame design: noche, oro, blanco, rosa, esmeralda, fiesta
     [switch]$DryRun
 )
@@ -75,8 +77,10 @@ if (Test-Backend) {
         try {
             if ($Title) {
                 # new event: phrase and date go into the config (also refreshes the QR link and the picture frames)
-                $applyArgs = @('--title', $Title, '--event-date', $EventDate)
-                if ($Design) { $applyArgs += @('--design', $Design) }
+                $applyArgs = @("--title=$Title", "--event-date=$EventDate")  # name=value: PowerShell drops empty arguments
+                if ($Design) { $applyArgs += "--design=$Design" }
+                if ($Printer -ne '__keep__') { $applyArgs += "--printer=$Printer" }
+                if ($MaxSheets -ge 0) { $applyArgs += "--max-sheets=$MaxSheets" }
                 $applied = & uv run python kiosk/presets/apply_mirror_config.py @applyArgs 2>&1 | Out-String
                 Write-Step "event configured: $Title $EventDate"
                 Write-Step $applied.Trim()

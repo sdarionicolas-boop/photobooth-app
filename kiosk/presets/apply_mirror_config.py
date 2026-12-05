@@ -138,6 +138,8 @@ def main() -> int:
     parser.add_argument("--strip-message", help="message under the photo strip (default: the title)")
     parser.add_argument("--strip-background", default=framedesign.FALLBACK_BACKGROUND)
     parser.add_argument("--strip-text-color", default=None, help="text color of the frames; default: the one of the chosen design")
+    parser.add_argument("--printer", default=None, help="Windows printer name for printing. Empty = default printer. If omitted the saved one is kept.")
+    parser.add_argument("--max-sheets", type=int, default=None, help="max sheets to print in the event (0 = no limit). If omitted the saved one is kept.")
     parser.add_argument("--design", default=None, choices=sorted(framedesign.DESIGNS), help="frame design (noche, oro, blanco, rosa, esmeralda, fiesta). If omitted the saved one is kept.")
     parser.add_argument("--config-dir", default="config", type=Path)
     parser.add_argument("--update-qr-ip", action="store_true")
@@ -219,6 +221,8 @@ def main() -> int:
         {
             "FRONTPAGE_TITLE": args.title,
             "FRAME_DESIGN": args.design or config.get("uisettings", {}).get("FRAME_DESIGN", "") or framedesign.DEFAULT_DESIGN,
+            "PRINTER_NAME": (config.get("uisettings", {}).get("PRINTER_NAME", "") if args.printer is None else args.printer.strip()),
+            "PRINT_MAX_SHEETS": (config.get("uisettings", {}).get("PRINT_MAX_SHEETS", 0) if args.max_sheets is None else max(args.max_sheets, 0)),
             "EVENT_DATE": (config.get("uisettings", {}).get("EVENT_DATE", "") if args.event_date is None else args.event_date.strip()),
             "FRONTPAGE_SHOW_DATE": True,
             "enable_livestream_when_idle": False,

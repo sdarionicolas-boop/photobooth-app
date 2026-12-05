@@ -32,6 +32,17 @@ class GroupUiSettings(BaseModel):
         description="Look of the frame of the pictures: noche, oro, blanco, rosa, esmeralda or fiesta. The frames are redrawn when it changes.",
     )
 
+    PRINTER_NAME: str = Field(
+        default="",
+        description="Name of the Windows printer used to print the pictures (as shown in Windows 'Printers & scanners'). Leave empty for the default printer.",
+    )
+
+    PRINT_MAX_SHEETS: int = Field(
+        default=0,
+        ge=0,
+        description="Maximum number of sheets to print in this event (paper and ink cost money). 0 = no limit.",
+    )
+
     EVENTS_DIRECTORY: str = Field(
         default="",
         description="Folder where one folder per event is created ('<phrase> <date>', with the subfolders 'Originales' and 'Con marco'). Leave empty for Documents/Fotos Espejo.",
