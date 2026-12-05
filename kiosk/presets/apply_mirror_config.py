@@ -229,6 +229,7 @@ def main() -> int:
             "admin_button_invisible": False,
             "gallery_show_download": False,
             "gallery_show_delete": False,
+            "itempresenter_show_trigger_last_action_again": False,  # the operator uses Guardar / Repetir instead
             "gallery_show_filter": False,
             "gallery_show_shareprint": False,
             "show_frontpage_timeout": 2,

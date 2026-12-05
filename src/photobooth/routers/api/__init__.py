@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from . import acquisition, actions, background, config, debug, filter, mediacollection, processing, share, signature, sse, system
+from . import acquisition, actions, background, config, debug, discard, filter, mediacollection, processing, share, signature, sse, system
 
 __all__ = [
     "actions",
@@ -14,6 +14,7 @@ __all__ = [
     "processing",
     "filter",
     "share",
+    "discard",
     "signature",
     "sse",
     "system",
@@ -29,6 +30,7 @@ router.include_router(mediacollection.router)
 router.include_router(processing.router)
 router.include_router(filter.router)
 router.include_router(share.router)
+router.include_router(discard.router)
 router.include_router(signature.router)
 router.include_router(sse.router)
 router.include_router(system.router)

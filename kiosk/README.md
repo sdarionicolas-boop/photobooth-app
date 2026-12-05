@@ -22,6 +22,7 @@ arranque solo al iniciar sesión. Se puede volver a ejecutar para actualizar.
 - Abrir: `C:\photobooth\photobooth-app\kiosk\start-kiosk.ps1` (o reiniciar la PC, arranca solo).
 - Salir del kiosco: **Alt+F4**.
 - **Manejo del evento (con mouse y teclado):** en la pantalla del espejo, **F** saca una foto y **T** una tira. El panel `Espejo.exe` tiene los mismos botones (SACAR FOTO / SACAR TIRA).
+- **Después de cada foto:** botones **Guardar** (Enter) y **Repetir** (R). Repetir saca la misma foto de nuevo y deja la anterior en `Descartadas` dentro de la carpeta del evento (no se borra).
 - **Cambiar la frase del evento:** botón **Admin** (arriba a la derecha) -> pestaña **Evento**, o 5 clics sobre la frase. La fecha de hoy se agrega sola y la frase y la fecha salen en cada foto y tira.
 
 ## Panel del evento (Espejo.exe) y dónde quedan las fotos

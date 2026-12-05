@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 ORIGINALS = "Originales"
 FRAMED = "Con marco"
+DISCARDED = "Descartadas"
 POINTER_FILE = Path("media", "evento_actual.txt")  # tells the event panel which folder is in use
 
 _FORBIDDEN = re.compile(r'[<>:"/\|?*\x00-\x1f]')
@@ -77,3 +78,24 @@ def prepare(config) -> Path | None:
     except Exception:
         logger.exception("could not prepare the event folder")
         return None
+
+
+def discard_items(items, config) -> int:
+    """The operator chose "Repetir": move the copies of these items out of 'Originales' and 'Con marco' into
+    'Descartadas' (never deleted, nothing is lost, but they are not mixed with the good ones). Returns the number of files moved."""
+    moved = 0
+    event = event_directory(config)
+    target = event / DISCARDED
+    for item in items:
+        for subfolder, source in ((ORIGINALS, item.captured_original), (FRAMED, item.processed)):
+            if not source:
+                continue
+            copy = event / subfolder / Path(source).name
+            try:
+                if copy.is_file():
+                    target.mkdir(parents=True, exist_ok=True)
+                    shutil.move(str(copy), str(target / copy.name))
+                    moved += 1
+            except Exception:
+                logger.exception(f"could not move {copy} to the discarded folder")
+    return moved
