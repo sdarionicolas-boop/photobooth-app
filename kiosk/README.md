@@ -21,17 +21,8 @@ arranque solo al iniciar sesión. Se puede volver a ejecutar para actualizar.
 
 - Abrir: `C:\photobooth\photobooth-app\kiosk\start-kiosk.ps1` (o reiniciar la PC, arranca solo).
 - Salir del kiosco: **Alt+F4**.
-- **Cambiar el título del evento:** botón **Admin** (arriba a la derecha) → Configuración → Uisettings →
-  *Frontpage Title*. La fecha de hoy se agrega sola.
-- **Fondos:** copiá imágenes (JPG/PNG/WebP) a `userdata\backgrounds\` (Admin → Archivos). El invitado las elige antes de la foto.
-- **Mensaje de la tira de 2 fotos:**
-
-```powershell
-cd C:\photobooth\photobooth-app
-uv run python kiosk/presets/apply_mirror_config.py --title "MIS XV LUCIA♥" --strip-message "Mis XV Lucía" --strip-background "#FFF5E6" --strip-text-color "#7a1f3d"
-```
-
-(apagá el programa antes: `Alt+F4` y cerrá la ventana de `uv`/Python desde el Administrador de tareas).
+- **Manejo del evento (con mouse y teclado):** en la pantalla del espejo, **F** saca una foto y **T** una tira. El panel `Espejo.exe` tiene los mismos botones (SACAR FOTO / SACAR TIRA).
+- **Cambiar la frase del evento:** botón **Admin** (arriba a la derecha) -> pestaña **Evento**, o 5 clics sobre la frase. La fecha de hoy se agrega sola y la frase y la fecha salen en cada foto y tira.
 
 ## Panel del evento (Espejo.exe) y dónde quedan las fotos
 
